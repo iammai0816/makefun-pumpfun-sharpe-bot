@@ -44,8 +44,8 @@ const SOL = LAMPORTS_PER_SOL;
 
 // Entry gate.
 const ENTRY_WINDOW_SLOTS = 900;
-const MIN_BUY_VOLUME_LAMPORTS = 1_500_000_000n; // 1.5 SOL of buys
-const MIN_BUY_TRADES = 8;
+const MIN_BUY_VOLUME_LAMPORTS = 2_500_000_000n; // 2.5 SOL of buys
+const MIN_BUY_TRADES = 12;
 const MIN_BUY_SHARE_NUM = 70; // buys >= 70% of trades
 const MIN_BUY_SHARE_DEN = 100;
 const ENTRY_PRICE_NUM = 110; // price >= creation price x 1.10
@@ -57,12 +57,18 @@ const MIN_BUY_LAMPORTS = 10_000_000n; // 0.01 SOL round-trip minimum
 const CASH_RESERVE_LAMPORTS = 200_000_000n; // 0.2 SOL kept free
 const MAX_SLIPPAGE_BPS = 500;
 
-// Exits.
-const TAKE_PROFIT_NUM = 115; // entry x 1.15
-const STOP_LOSS_NUM = 94; // entry x 0.94
-const TRAILING_PEAK_NUM = 96; // peak x 0.96
-const TRAILING_MIN_NUM = 103; // ...but only once price >= entry x 1.03
-const TIME_STOP_SLOTS = 2400;
+// Exits. Tuning pass 1 (after dev grade v1: -0.383 SOL, win rate 33.9%,
+// TP +15% / SL -6% could not clear ~2.9% round-trip fees): let winners run
+// further and stop out a little wider, so the win rate the strategy already
+// gets is enough to beat fees. Breakeven win rate at TP +30% / SL -8% is
+// ~29% vs ~42% at the old +15% / -6%. The trailing exit does most of the
+// work now: it arms only once +8% up and gives back 10% from the peak
+// instead of 4%, so choppy curves do not shake the bot out of a runner.
+const TAKE_PROFIT_NUM = 130; // entry x 1.30
+const STOP_LOSS_NUM = 92; // entry x 0.92
+const TRAILING_PEAK_NUM = 90; // peak x 0.90
+const TRAILING_MIN_NUM = 108; // ...but only once price >= entry x 1.08
+const TIME_STOP_SLOTS = 3600;
 
 interface MintTrack {
   createdSlot: number | null;
